@@ -5,15 +5,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi import Path as PathParam
-from fastapi.responses import RedirectResponse
+from fastapi.openapi.docs import get_swagger_ui_html, get_swagger_ui_oauth2_redirect_html
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from .database import conectar, inicializar
 from .models import AberturaChamado, Anotacao, Chamado, ChamadoDetalhado, Evento, MudancaStatus, Prioridade, Status
 
 
 BANCO_PADRAO = Path(__file__).resolve().parents[1] / "data" / "chamados.sqlite3"
+TEMA_SWAGGER = Path(__file__).with_name("swagger.css")
 MAIOR_INTEIRO_SQLITE = (1 << 63) - 1
 ChamadoId = Annotated[int, PathParam(ge=1, le=MAIOR_INTEIRO_SQLITE)]
 PROXIMO_STATUS = {Status.ABERTO: Status.EM_ATENDIMENTO, Status.EM_ATENDIMENTO: Status.RESOLVIDO}
@@ -48,11 +50,30 @@ def create_app(caminho_banco: Path | None = None) -> FastAPI:
         description="API para abrir, acompanhar e resolver chamados de suporte técnico.",
         version="0.1.0",
         lifespan=lifespan,
+        docs_url=None,
     )
 
     @app.get("/", include_in_schema=False)
     def inicio() -> RedirectResponse:
-        return RedirectResponse(app.docs_url)
+        return RedirectResponse("/docs")
+
+    @app.get("/docs", include_in_schema=False)
+    def documentacao(request: Request) -> HTMLResponse:
+        prefixo = request.scope.get("root_path", "").rstrip("/")
+        return get_swagger_ui_html(
+            openapi_url=f"{prefixo}{app.openapi_url}",
+            title=app.title,
+            swagger_css_url=f"{prefixo}/docs/tema.css",
+            oauth2_redirect_url=f"{prefixo}/docs/oauth2-redirect",
+        )
+
+    @app.get("/docs/tema.css", include_in_schema=False)
+    def tema_docs() -> FileResponse:
+        return FileResponse(TEMA_SWAGGER, media_type="text/css")
+
+    @app.get("/docs/oauth2-redirect", include_in_schema=False)
+    def redirecionar_oauth() -> HTMLResponse:
+        return get_swagger_ui_oauth2_redirect_html()
 
     @app.post("/chamados", status_code=201, summary="Abrir chamado")
     def abrir_chamado(entrada: AberturaChamado) -> ChamadoDetalhado:

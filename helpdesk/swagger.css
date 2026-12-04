@@ -1,0 +1,44 @@
+@import url("https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css");
+
+body {
+  margin: 0;
+  background: #f1f5f4;
+}
+
+.swagger-ui .wrapper {
+  max-width: 1040px;
+}
+
+.swagger-ui .info {
+  margin: 34px 0 24px;
+  padding: clamp(16px, 4vw, 32px);
+  background: #fff;
+  border: 1px solid #d2dfda;
+  border-left: 4px solid #23765f;
+  border-radius: 12px;
+}
+
+.swagger-ui .info .title {
+  color: #142e36;
+  font-size: clamp(25px, 4vw, 38px);
+  letter-spacing: -.035em;
+}
+
+.swagger-ui .opblock {
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.swagger-ui .opblock .opblock-summary {
+  transition: background-color .16s ease;
+}
+
+.swagger-ui .opblock .opblock-summary:hover {
+  background-color: #fff9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swagger-ui .opblock .opblock-summary {
+    transition: none;
+  }
+}
